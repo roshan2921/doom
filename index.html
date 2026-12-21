@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Snake 3D • Microgames</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="canvas-container"></div>
+
+      <!-- Math Equation, Number Line & Answer Bar (Jungle Math only) -->
+      <div id="math-panel" class="math-panel hidden">
+        <div id="math-number-line" class="number-line" aria-label="Number line 0 to 10"></div>
+        <div id="math-equation" class="math-equation">2 + 3 = ?</div>
+        <div id="math-options" class="math-options"></div>
+      </div>
+
+      <!-- Minimal Top HUD -->
+      <header class="hud">
+        <div class="hud-stats">
+          <div id="pill-level" class="stat-pill hidden">
+            <span class="stat-label">Level</span>
+            <span id="level-display" class="stat-value">1/5</span>
+          </div>
+          <div id="pill-score" class="stat-pill">
+            <span class="stat-label">Score</span>
+            <span id="score" class="stat-value">0</span>
+          </div>
+          <div id="pill-best" class="stat-pill">
+            <span class="stat-label">Best</span>
+            <span id="best-score" class="stat-value">0</span>
+          </div>
+        </div>
+
+        <!-- Alphabet / Number Progress Strip -->
+        <div id="alphabet-strip" class="alphabet-strip hidden" aria-label="Level progress"></div>
+
+        <!-- Math Hearts & Question Counter -->
+        <div id="math-status" class="stat-pill hidden">
+          <span id="math-hearts" class="math-hearts">♥♥♥</span>
+          <span id="math-progress" class="stat-value">1/5</span>
+        </div>
+
+        <div class="hud-actions">
+          <button id="btn-sound" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">
+            <svg id="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+          <button id="btn-pause" class="icon-btn hidden" title="Pause (Space)" aria-label="Pause Game">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="4" width="4" height="16"></rect>
+              <rect x="14" y="4" width="4" height="16"></rect>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Microgame Hub Overlay -->
+      <div id="overlay-start" class="overlay">
+        <div class="card card-wide">
+          <div class="badge">3D Microgames</div>
+          <h1>Snake</h1>
+          <p class="subtitle">Choose a game to play.</p>
+          <div id="microgame-list" class="microgame-list"></div>
+          <div class="controls-hint">
+            <span><kbd>WASD</kbd> or <kbd>Arrows</kbd> or swipe to move</span>
+            <span><kbd>Space</kbd> to pause</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="overlay-pause" class="overlay hidden">
+        <div class="card">
+          <h2>Paused</h2>
+          <p class="subtitle">Take a breather.</p>
+          <div class="btn-group">
+            <button id="btn-resume" class="primary-btn">Resume</button>
+            <button id="btn-restart-pause" class="secondary-btn">Restart Level</button>
+            <button id="btn-home-pause" class="ghost-btn">All Microgames</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Complete Overlay -->
+      <div id="overlay-win" class="overlay hidden">
+        <div class="card">
+          <div id="win-badge" class="badge">Level Complete!</div>
+          <h2 id="win-title">Great Job!</h2>
+          <p id="win-subtitle" class="subtitle">You collected A – E!</p>
+          <div class="btn-group">
+            <button id="btn-next-level" class="primary-btn">Next Level</button>
+            <button id="btn-win-home" class="ghost-btn">All Microgames</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="overlay-gameover" class="overlay hidden">
+        <div class="card">
+          <div id="death-reason" class="badge badge-danger">Oops!</div>
+          <h2 id="final-score-title">Score: 0</h2>
+          <p id="new-best-msg" class="new-best hidden">New Best Score!</p>
+          <div class="btn-group">
+            <button id="btn-restart" class="primary-btn">Retry Level</button>
+            <button id="btn-restart-first" class="secondary-btn hidden">Restart from Level 1</button>
+            <button id="btn-gameover-home" class="ghost-btn">All Microgames</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
