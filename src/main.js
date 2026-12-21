@@ -1,11 +1,13 @@
 import { SnakeGame, DIRS } from './game.js';
 import { JungleMathGame } from './microgames/mathGame.js';
+import { ObjectIdentifyGame } from './microgames/objectGame.js';
 import { SoundFX } from './audio.js';
 import {
   MICROGAMES,
   ALPHABET_LEVELS,
   NUMBER_LEVELS,
   MATH_LEVELS,
+  OBJECT_LEVELS,
   AZ_LETTERS,
 } from './microgames/registry.js';
 
@@ -28,6 +30,10 @@ const mathPanelEl = document.getElementById('math-panel');
 const mathNumberLineEl = document.getElementById('math-number-line');
 const mathEquationEl = document.getElementById('math-equation');
 const mathOptionsEl = document.getElementById('math-options');
+
+const objectPanelEl = document.getElementById('object-panel');
+const objectPromptEl = document.getElementById('object-prompt');
+const objectOptionsEl = document.getElementById('object-options');
 
 const overlayStart = document.getElementById('overlay-start');
 const overlayPause = document.getElementById('overlay-pause');
@@ -88,6 +94,7 @@ function getActiveLevels() {
   }
   if (activeMicrogame === 'numbers') return NUMBER_LEVELS;
   if (activeMicrogame === 'math') return MATH_LEVELS;
+  if (activeMicrogame === 'objects') return OBJECT_LEVELS;
   return null;
 }
 
@@ -120,15 +127,20 @@ function renderProgressStrip() {
 
 function updateHudForMode() {
   const isLeveled =
-    activeMicrogame !== null && activeMicrogame !== 'classic' && activeMicrogame !== 'az';
+    activeMicrogame !== null &&
+    activeMicrogame !== 'classic' &&
+    activeMicrogame !== 'az' &&
+    activeMicrogame !== 'objects';
   const isMath = activeMicrogame === 'math';
+  const isObjects = activeMicrogame === 'objects';
   const isClassic = activeMicrogame === 'classic';
 
   pillLevel.classList.toggle('hidden', !isLeveled);
   pillBest.classList.toggle('hidden', !isClassic);
   pillScore.classList.toggle('hidden', !isClassic);
-  mathStatusEl.classList.toggle('hidden', !isMath);
+  mathStatusEl.classList.toggle('hidden', !(isMath || isObjects));
   mathPanelEl.classList.toggle('hidden', !isMath);
+  objectPanelEl.classList.toggle('hidden', !isObjects);
 
   if (isLeveled) {
     const levels = getActiveLevels();
@@ -221,6 +233,37 @@ const mathGame = new JungleMathGame(container, {
   onGameOver: (reason) => handleLevelLoss(0, reason),
 });
 
+const objectGame = new ObjectIdentifyGame(container, {
+  onQuestionChange: ({ options, questionIndex, totalQuestions, lives }) => {
+    mathHeartsEl.textContent = '♥'.repeat(Math.max(0, lives)) + '♡'.repeat(Math.max(0, 3 - lives));
+    mathProgressEl.textContent = `${questionIndex + 1}/${totalQuestions}`;
+    objectPromptEl.textContent = 'What is this?';
+
+    objectOptionsEl.innerHTML = '';
+    for (const opt of options) {
+      const btn = document.createElement('button');
+      btn.className = 'math-opt-btn object-opt-btn';
+      btn.textContent = opt.label;
+      btn.addEventListener('click', () => objectGame.submitAnswer(opt.id));
+      objectOptionsEl.appendChild(btn);
+    }
+  },
+  onObjectTap: () => {
+    sound.playEat();
+  },
+  onCorrect: (item) => {
+    sound.playEat();
+    sound.speakLetter(item.label);
+    objectPromptEl.textContent = `${item.label}!`;
+  },
+  onWrong: (lives) => {
+    sound.playGameOver();
+    mathHeartsEl.textContent = '♥'.repeat(Math.max(0, lives)) + '♡'.repeat(Math.max(0, 3 - lives));
+  },
+  onWin: () => handleLevelWin(),
+  onGameOver: (reason) => handleLevelLoss(0, reason),
+});
+
 function handleLevelWin() {
   sound.playLevelComplete();
   const levels = getActiveLevels();
@@ -228,19 +271,25 @@ function handleLevelWin() {
   const isFinalLevel = currentLevelIdx >= levels.length - 1;
 
   if (isFinalLevel) {
-    winBadgeEl.textContent = activeMicrogame === 'az' ? 'Complete!' : 'All Levels Complete!';
+    const isSingleLevel = activeMicrogame === 'az' || activeMicrogame === 'objects';
+    winBadgeEl.textContent = isSingleLevel ? 'Complete!' : 'All Levels Complete!';
     if (activeMicrogame === 'alphabet' || activeMicrogame === 'az') {
       winTitleEl.textContent = 'You Learned A–Z!';
     } else if (activeMicrogame === 'numbers') {
       winTitleEl.textContent = 'You Learned 1–20!';
+    } else if (activeMicrogame === 'objects') {
+      winTitleEl.textContent = 'Object Explorer!';
     } else {
       winTitleEl.textContent = 'Math Champion!';
     }
-    winSubtitleEl.textContent =
-      activeMicrogame === 'az'
-        ? 'Amazing job collecting all 26 letters A to Z!'
-        : `Amazing job finishing all ${levels.length} levels!`;
-    btnNextLevel.textContent = activeMicrogame === 'az' ? 'Play Again' : 'Play Again from Level 1';
+    if (activeMicrogame === 'az') {
+      winSubtitleEl.textContent = 'Amazing job collecting all 26 letters A to Z!';
+    } else if (activeMicrogame === 'objects') {
+      winSubtitleEl.textContent = 'Amazing job identifying all 5 objects!';
+    } else {
+      winSubtitleEl.textContent = `Amazing job finishing all ${levels.length} levels!`;
+    }
+    btnNextLevel.textContent = isSingleLevel ? 'Play Again' : 'Play Again from Level 1';
   } else {
     winBadgeEl.textContent = `Level ${lvl.level} Complete!`;
     winTitleEl.textContent = 'Great Job!';
@@ -248,6 +297,7 @@ function handleLevelWin() {
     btnNextLevel.textContent = `Start Level ${lvl.level + 1}`;
   }
   mathPanelEl.classList.add('hidden');
+  objectPanelEl.classList.add('hidden');
   showOverlay('win');
 }
 
@@ -257,6 +307,11 @@ function handleLevelLoss(finalScore, reason) {
 
   if (activeMicrogame === 'az') {
     finalScoreTitleEl.textContent = `Collected ${collectedCount} / 26`;
+    newBestMsgEl.classList.add('hidden');
+    btnRestart.textContent = 'Try Again';
+    btnRestartFirst.classList.add('hidden');
+  } else if (activeMicrogame === 'objects') {
+    finalScoreTitleEl.textContent = '5 Everyday Objects';
     newBestMsgEl.classList.add('hidden');
     btnRestart.textContent = 'Try Again';
     btnRestartFirst.classList.add('hidden');
@@ -275,6 +330,7 @@ function handleLevelLoss(finalScore, reason) {
     btnRestartFirst.classList.add('hidden');
   }
   mathPanelEl.classList.add('hidden');
+  objectPanelEl.classList.add('hidden');
   showOverlay('gameover');
 }
 
@@ -289,9 +345,15 @@ function startLeveledGame(type, levelIdx) {
 
   if (type === 'math') {
     snakeGame.setActive(false);
+    objectGame.setActive(false);
     mathGame.start(lvl);
+  } else if (type === 'objects') {
+    snakeGame.setActive(false);
+    mathGame.setActive(false);
+    objectGame.start(lvl);
   } else {
     mathGame.setActive(false);
+    objectGame.setActive(false);
     snakeGame.start({
       baseStepMs: lvl.stepMs,
       progressiveSpeed: false,
@@ -303,6 +365,7 @@ function startLeveledGame(type, levelIdx) {
 function startClassicGame() {
   activeMicrogame = 'classic';
   mathGame.setActive(false);
+  objectGame.setActive(false);
   updateHudForMode();
   showOverlay(null);
   snakeGame.start({
@@ -326,28 +389,38 @@ function goHome() {
   alphabetStripEl.classList.add('hidden');
   mathStatusEl.classList.add('hidden');
   mathPanelEl.classList.add('hidden');
+  objectPanelEl.classList.add('hidden');
   pillScore.classList.remove('hidden');
   pillBest.classList.remove('hidden');
   mathGame.setActive(false);
+  objectGame.setActive(false);
   snakeGame.setActive(true);
   snakeGame.resetToIdle();
   showOverlay('start');
 }
 
+function getCurrentEngine() {
+  if (activeMicrogame === 'math') return mathGame;
+  if (activeMicrogame === 'objects') return objectGame;
+  return snakeGame;
+}
+
 function getCurrentEngineState() {
-  return activeMicrogame === 'math' ? mathGame.state : snakeGame.state;
+  return getCurrentEngine().state;
 }
 
 function togglePause() {
-  const engine = activeMicrogame === 'math' ? mathGame : snakeGame;
+  const engine = getCurrentEngine();
   if (engine.state === 'playing') {
     engine.pause();
     btnRestartPause.textContent = activeMicrogame === 'classic' ? 'Restart' : 'Restart Level';
     mathPanelEl.classList.add('hidden');
+    objectPanelEl.classList.add('hidden');
     showOverlay('pause');
   } else if (engine.state === 'paused') {
     showOverlay(null);
     if (activeMicrogame === 'math') mathPanelEl.classList.remove('hidden');
+    if (activeMicrogame === 'objects') objectPanelEl.classList.remove('hidden');
     engine.resume();
   }
 }
@@ -434,7 +507,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
 
-  if (state !== 'playing' || activeMicrogame === 'math') return;
+  if (state !== 'playing' || activeMicrogame === 'math' || activeMicrogame === 'objects') return;
 
   switch (key) {
     case 'arrowup':
