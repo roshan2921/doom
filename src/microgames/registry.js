@@ -66,6 +66,23 @@ export const MATH_LEVELS = [
   { level: 5, title: 'Mixed Add & Subtract', op: 'mix', maxVal: 10, questions: 5 },
 ];
 
+export const OBJECT_ITEMS = [
+  { id: 'ball', label: 'Ball' },
+  { id: 'chair', label: 'Chair' },
+  { id: 'cup', label: 'Cup' },
+  { id: 'book', label: 'Book' },
+  { id: 'apple', label: 'Apple' },
+];
+
+export const OBJECT_LEVELS = [
+  {
+    level: 1,
+    title: '5 Everyday Objects',
+    items: OBJECT_ITEMS,
+    questions: 5,
+  },
+];
+
 export const AZ_LETTERS = Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
 
 export const MICROGAMES = [
@@ -96,6 +113,13 @@ export const MICROGAMES = [
     badge: 'Ages 4–6 • + / −',
     description: 'Count the 3D jungle eggs and solve simple addition & subtraction!',
     type: 'math',
+  },
+  {
+    id: 'jungle-objects',
+    name: 'Jungle Objects',
+    badge: 'Ages 4–6 • 5 Objects',
+    description: 'Look at the 3D object and identify Ball, Chair, Cup, Book & Apple!',
+    type: 'objects',
   },
   {
     id: 'classic-snake',

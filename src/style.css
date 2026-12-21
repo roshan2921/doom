@@ -155,6 +155,8 @@ body {
 
 .card-wide {
   max-width: 440px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
 }
 
 .microgame-list {
@@ -329,6 +331,17 @@ body {
 
 .math-opt-btn:active {
   transform: translateY(0);
+}
+
+.object-prompt {
+  font-size: 1.65rem;
+}
+
+.object-opt-btn {
+  min-width: 112px;
+  height: 64px;
+  padding: 0 22px;
+  font-size: 1.35rem;
 }
 
 .number-line {
